@@ -1,0 +1,61 @@
+// Replace the three reservation match blocks inside match /databases/{database}/documents.
+// Keep the todos rules and remove any broad wildcard rule that grants public writes.
+match /bookingTypes/{typeId} {
+  allow get, list: if resource.data.active == true;
+}
+
+match /slots/{slotId} {
+  function claimsSeat(bookingId) {
+    let bookingPath = /databases/$(database)/documents/bookings/$(bookingId);
+    let booking = getAfter(bookingPath).data;
+    return !exists(bookingPath)
+      && booking.slotId == slotId
+      && booking.uid == request.auth.uid
+      && booking.status == 'confirmed';
+  }
+
+  allow get, list: if resource.data.active == true;
+  allow update: if request.auth != null
+    && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reservedCount', 'lastBookingId'])
+    && resource.data.active == true
+    && resource.data.startAt > request.time
+    && resource.data.reservedCount is int
+    && resource.data.capacity is int
+    && resource.data.reservedCount >= 0
+    && request.resource.data.reservedCount is int
+    && request.resource.data.reservedCount == resource.data.reservedCount + 1
+    && request.resource.data.reservedCount <= resource.data.capacity
+    && request.resource.data.lastBookingId is string
+    && request.resource.data.lastBookingId.matches('^[A-Za-z0-9]{20}$')
+    && claimsSeat(request.resource.data.lastBookingId);
+}
+
+match /bookings/{bookingId} {
+  function validSlot(booking) {
+    let slotPath = /databases/$(database)/documents/slots/$(booking.slotId);
+    let slot = get(slotPath).data;
+    let slotAfter = getAfter(slotPath).data;
+    let type = get(/databases/$(database)/documents/bookingTypes/$(slot.bookingTypeId)).data;
+    return slot.active == true && type.active == true
+      && booking.bookingTypeId == slot.bookingTypeId && booking.title == type.title
+      && booking.startAt == slot.startAt && booking.endAt == slot.endAt
+      && slot.startAt > request.time && slot.reservedCount < slot.capacity
+      && slotAfter.lastBookingId == bookingId
+      && slotAfter.reservedCount == slot.reservedCount + 1;
+  }
+
+  allow get, list: if request.auth != null && resource.data.uid == request.auth.uid;
+  allow create: if request.auth != null
+    && request.resource.data.keys().hasOnly(['uid', 'slotId', 'bookingTypeId', 'title', 'startAt', 'endAt', 'name', 'phone', 'status', 'createdAt', 'updatedAt'])
+    && request.resource.data.uid == request.auth.uid
+    && request.resource.data.status == 'confirmed'
+    && request.resource.data.name is string
+    && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 60
+    && request.resource.data.phone is string
+    && request.resource.data.phone.matches('^[0-9]{9,11}$')
+    && request.resource.data.createdAt == request.time
+    && request.resource.data.updatedAt == request.time
+    && request.resource.data.slotId is string
+    && request.resource.data.slotId.matches('^[A-Za-z0-9_-]{1,128}$')
+    && validSlot(request.resource.data);
+}

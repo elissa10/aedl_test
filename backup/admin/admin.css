@@ -1,0 +1,153 @@
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  display: flex;
+  height: 100dvh;
+  flex-direction: column;
+  color: #171717;
+  background: #fff;
+  font: 14px / 1.4 Arial, sans-serif;
+}
+[hidden] { display: none !important; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:disabled { cursor: default; opacity: .55; }
+button:focus-visible { outline: 2px solid #485b69; outline-offset: -3px; }
+#toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  background: #f5f5f5;
+  border-bottom: 1px solid #b9b9b9;
+  min-height: 44px;
+}
+#toolbar > div { display: flex; align-items: stretch; }
+#toolbar .toolbar-editing { justify-self: start; }
+#toolbar .toolbar-assets { justify-self: end; }
+#toolbar button, .toolbar-editing > span {
+  display: flex;
+  align-items: center;
+  padding: 9px clamp(6px, .8vw, 14px);
+  white-space: nowrap;
+}
+#toolbar button { border: 0; border-inline-start: 1px solid #d8d8d8; background: transparent; }
+#toolbar button:hover, #toolbar button[aria-pressed="true"], #toolbar button[aria-expanded="true"] { background: #e8e8e8; }
+.toolbar-image-icon {
+  position: relative;
+  display: block;
+  width: 20px;
+  height: 16px;
+  overflow: hidden;
+  border: 1px solid currentColor;
+}
+.toolbar-image-icon::before {
+  content: "";
+  position: absolute;
+  inset: 3px auto auto 3px;
+  width: 4px;
+  height: 4px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+.toolbar-image-icon::after {
+  content: "";
+  position: absolute;
+  inset: 7px auto auto 7px;
+  width: 11px;
+  height: 11px;
+  border: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+@media (max-width: 1140px) {
+  #toolbar .toolbar-editing {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    flex-wrap: wrap;
+    border-bottom: 1px solid #d8d8d8;
+  }
+  #toolbar .toolbar-assets { grid-column: 1 / -1; }
+}
+#toolbar #save { background: #171717; color: #fff; }
+.workspace { min-height: 0; flex: 1; position: relative; }
+#canvas { height: 100%; display: grid; place-items: center; background: #eaeaea; }
+#canvas iframe { border: 0; width: 100%; height: 100%; background: #fff; }
+#canvas.mobile iframe { width: min(390px, 100%); border-inline: 1px solid #ccc; }
+#pages, #alignments, #library {
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  background: white;
+  border: 1px solid #aaa;
+  box-shadow: 0 2px 8px #0002;
+  max-height: 75%;
+  overflow: auto;
+}
+#pages { left: var(--pages-left, 0px); width: min(252px, calc(100% - var(--pages-left, 0px) - 8px)); }
+#pages #add { border-bottom: 1px solid #ddd; }
+#pages #add span { margin-right: 5px; }
+#alignments { left: var(--align-left, 0px); min-width: 130px; }
+#pages button, #alignments button { display: block; width: 100%; background: #fff; border: 0; text-align: left; padding: 8px 13px; }
+#pages button:hover, #pages button[aria-current="true"], #alignments button:hover, #alignments button[aria-pressed="true"] { background: #e8e8e8; }
+#library { right: 10px; width: min(360px, calc(100% - 20px)); }
+.panel-heading { display: flex; align-items: center; justify-content: space-between; padding: 6px 10px; }
+.panel-heading button { border: 0; background: white; font-size: 20px; }
+.library-upload { padding: 2px 10px 10px; border-bottom: 1px solid #e6e6e6; margin-bottom: 9px; }
+.library-upload button { background: #fff; border: 1px solid #aaa; padding: 6px 10px; }
+.library-upload button:hover { background: #e8e8e8; }
+#thumbnails { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 0 10px 10px; }
+#thumbnails p { grid-column: 1 / -1; margin: 0; }
+#thumbnails button { padding: 2px; border: 1px solid transparent; background: white; min-width: 0; cursor: grab; }
+#thumbnails button[aria-pressed="true"] { border-color: #485b69; background: #eef1f3; }
+#thumbnails img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: contain; background: #eee; }
+#status { position: absolute; z-index: 2; bottom: 39px; left: 12px; background: #222; color: white; padding: 7px 11px; margin: 0; max-width: calc(100% - 24px); pointer-events: none; }
+
+.text-panel {
+  position: absolute;
+  top: 0;
+  z-index: 2;
+  width: min(338px, calc(100% - 12px));
+  padding: 9px;
+  background: #fff;
+  border: 1px solid #aaa;
+  box-shadow: 0 2px 8px #0002;
+}
+#text-styles { width: min(160px, calc(100% - 12px)); }
+#text-styles button { width: 100%; text-align: left; }
+.text-panel button, .text-panel select, .text-panel input {
+  font: inherit;
+  color: inherit;
+  border: 1px solid #c9c9c9;
+  border-radius: 0;
+  background: #fff;
+  padding: 6px 8px;
+}
+.text-panel button:hover, .text-panel button[aria-pressed="true"] { background: #e9edf0; }
+#format-marks, .link-row { display: flex; gap: 4px; }
+#format-marks button { flex: 1; }
+#format-marks [data-command="bold"] { font-weight: bold; }
+#format-marks [data-command="italic"] { font-style: italic; }
+#format-marks [data-command="underline"] { text-decoration: underline; }
+#format-marks [data-command="strikeThrough"] { text-decoration: line-through; }
+.text-panel label { display: flex; align-items: center; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid #e6e6e6; }
+.text-panel input[type="number"] { width: 70px; }
+.text-panel input[type="color"] { padding: 2px; }
+.link-row { margin-bottom: 8px; }
+.link-row input, .link-row select { flex: 1; min-width: 0; }
+#link-feedback { margin: 6px 0 0; color: #8b2d2d; }
+#link-feedback:empty { display: none; }
+
+.page-item { position: relative; display: flex; align-items: center; }
+.page-item .page-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.page-grip { padding: 6px 2px 6px 8px; cursor: grab; color: #555; }
+#pages .page-remove { width: auto; padding: 6px 10px; font-size: 17px; }
+.page-dragging { opacity: .5; }
+.page-drop::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  border-top: 2px solid #52667a;
+  pointer-events: none;
+}
+.page-drop[data-drop-side="before"]::after { top: 0; }
+.page-drop[data-drop-side="after"]::after { bottom: 0; }
+
+#toolbar:has(#booking-settings-button[aria-pressed="true"]) .toolbar-editing > button:not(#pages-button) { display: none; }
+.workspace:has(#booking-settings:not([hidden])) { min-width: 0; }

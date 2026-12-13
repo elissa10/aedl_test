@@ -1,0 +1,154 @@
+html { scroll-behavior: auto; }
+[data-page] { position: relative; overflow-anchor: none; }
+[data-page].page-selected { outline: 1px dotted #717171; outline-offset: 2px; }
+.photo-page[data-empty] { display: block; min-height: 160px; }
+.photo-page.page-editing { min-height: max(160px, var(--cursor-depth, 0px)); padding-bottom: 32px; }
+.page-editing .extra-images { min-height: max(36px, var(--cursor-depth, 0px)); padding-bottom: 32px; }
+.extra-images:empty { display: block; }
+[data-page]:not(.page-editing) .extra-images:empty { display: none; }
+[data-image] { cursor: pointer; }
+[data-image].image-selected { outline: 1px solid #485b69; }
+[data-image].image-drop { outline: 2px dashed #485b69; }
+.editor-button {
+  border: 1px solid #828282;
+  background: #fff;
+  padding: 4px 9px;
+  color: #171717;
+  font-size: 13px;
+}
+.editor-button[aria-pressed="true"] { background: #e6e6e6; }
+.page-controls {
+  position: absolute;
+  z-index: 2;
+  top: 6px;
+  left: 6px;
+  display: flex;
+  align-items: center;
+  background: #fff;
+}
+.page-controls span { padding: 0 7px; font-size: 13px; }
+.page-editing::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: linear-gradient(to right, transparent calc(100% - 1px), #485b6950 0)
+    0 0 / calc(100% / var(--editor-columns, 2)) 100%;
+}
+.image-tools {
+  position: fixed;
+  z-index: 4;
+  width: min(244px, calc(100vw - 16px));
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  background: white;
+  border: 1px solid #aaa;
+  box-shadow: 0 2px 7px #0002;
+  font-size: 13px;
+}
+.image-tools .sides { display: flex; }
+.image-tools .sides button { flex: 1; }
+.image-tools label { display: flex; align-items: center; gap: 7px; }
+.image-tools input { width: 64px; border: 1px solid #aaa; padding: 2px 5px; }
+.resize-image {
+  position: fixed;
+  z-index: 3;
+  touch-action: none;
+  cursor: nwse-resize;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  font: 20px / 1 Arial, sans-serif;
+}
+.insertion-cursor {
+  position: fixed;
+  z-index: 3;
+  width: 20px;
+  height: 22px;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  transform: translate(-10px, -11px);
+  pointer-events: none;
+}
+.insertion-cursor:focus-visible { outline: none; }
+.insertion-cursor::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  left: 9px;
+  width: 2px;
+  background: #485b69;
+}
+
+[data-image].image-selected { position: relative; outline-color: #6590bb; }
+:is(.photo-page, .extra-images) > [data-row].image-selected { position: absolute; }
+[data-image].image-selected::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #70a9e252;
+  pointer-events: none;
+}
+.image-menu, .image-replace {
+  position: fixed;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  padding: 0;
+}
+.image-menu {
+  width: 30px;
+  height: 27px;
+  border-color: #74879a;
+  border-radius: 6px;
+  font-weight: bold;
+  letter-spacing: 1px;
+}
+.image-replace {
+  width: 48px;
+  height: 44px;
+  border: 1px solid #7f99b3;
+  border-radius: 5px;
+  transform: translate(-50%, -50%);
+  background: #e1ecf6e8;
+}
+.image-replace .image-icon { width: 22px; color: #425a70; border-color: currentColor; }
+.resize-image {
+  border: 0;
+  background: transparent;
+  color: #151515;
+  text-shadow: 1px 0 #fff, -1px 0 #fff, 0 1px #fff, 0 -1px #fff;
+}
+.column-text-body[contenteditable]:focus-visible {
+  outline: 1px dashed #8299ae;
+  outline-offset: 2px;
+}
+
+.insertion-cursor[data-position="alongside"] { transform: translateX(-10px); }
+.insertion-cursor[data-position="alongside"]::after { width: 3px; }
+.text-move {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  z-index: 2;
+  opacity: 0;
+  padding: 0 5px;
+  cursor: grab;
+}
+.text-move::before { content: '⠿'; }
+[data-text]:hover > .text-move, [data-text]:focus-within > .text-move { opacity: 1; }
+.block-dragging { opacity: .5; }
+[data-image][draggable="true"] { cursor: grab; }
+.column-text-body[contenteditable]:empty { min-height: 1lh; }
+[data-copy][contenteditable]:focus-visible { outline: 1px dashed #8299ae; outline-offset: 2px; }
+.page-controls input[aria-label="Page name"] {
+  border: 1px solid #aaa;
+  width: min(140px, 22vw);
+  font-size: 13px;
+  padding: 4px 6px;
+}
+.image-tools input[type="checkbox"] { width: auto; margin: 0; }

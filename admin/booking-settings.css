@@ -1,0 +1,87 @@
+.booking-admin {
+  height: 100%;
+  overflow: auto;
+  background: #fff;
+  --rule: #aaa;
+  --ink: #171717;
+}
+.booking-admin-content { padding: 19px clamp(16px, 3vw, 55px) 42px; }
+.booking-admin h1, .booking-admin h2, .booking-admin p { margin: 0; font-weight: 400; }
+.booking-admin h1 { font-size: 24px; }
+.booking-admin h2 { font-size: 19px; margin-bottom: 13px; }
+.booking-admin h2 small { margin-inline-start: 5px; color: #626262; font-size: 13px; }
+.booking-admin-section { border-top: 1px solid #ddd; padding-block: 16px; }
+.booking-admin-content > h1 { margin-bottom: 17px; }
+.booking-admin button, .booking-admin select {
+  font: inherit;
+  color: inherit;
+  background: #fff;
+  border: 1px solid #b1b1b1;
+  border-radius: 0;
+  padding: 4px 8px;
+}
+.booking-admin-day { display: grid; grid-template-columns: minmax(260px, .75fr) minmax(0, 1.25fr); gap: clamp(20px, 4vw, 62px); border-top: 1px solid #ddd; }
+.booking-admin-day > section { border-top: 0; }
+.booking-field-form { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 16px; }
+.booking-field-form label { display: flex; align-items: center; gap: 7px; }
+.booking-field-form select { min-width: 64px; }
+.recurring-rules { order: 3; width: 100%; }
+.recurring-rules div { display: flex; gap: 8px; align-items: center; margin: 6px 0 0; }
+.recurring-rules button, #reset-override { border: 0; text-decoration: underline; padding: 0 2px; color: #626262; }
+#reset-override { margin-top: 9px; }
+.admin-month { display: flex; align-items: center; justify-content: space-between; margin: 0 0 9px; }
+.admin-month p, #admin-date-label { font-size: 17px; }
+#admin-date-label { margin-bottom: 9px; }
+.admin-days { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); text-align: center; align-items: center; }
+.admin-days span, .admin-days button { padding: 6px 2px; border: 0; }
+.admin-days button { position: relative; background: transparent; }
+.admin-days button:is([data-scheduled], [data-booked], [aria-pressed="true"])::before {
+  content: "";
+  position: absolute;
+  /* Adjacent date boxes share a single stroke. */
+  inset: 0 -1px -1px 0;
+  border: 1px solid var(--rule);
+  pointer-events: none;
+}
+.admin-days button[data-booked] { background: #e9e9e9; }
+.admin-days button[aria-pressed="true"] { z-index: 1; }
+.admin-days button[aria-pressed="true"]::before { border-width: 2px; }
+.admin-days button:focus-visible { outline-offset: -4px; }
+#admin-timeline { order: 3; width: 100%; margin-top: 2px; }
+.slot-legend { order: 4; display: flex; width: 100%; flex-wrap: wrap; gap: 11px; margin: 0; padding: 0; list-style: none; font-size: 12px; }
+.slot-legend li { display: inline-flex; align-items: center; gap: 4px; }
+.slot-key { position: relative; display: inline-block; width: 12px; height: 12px; border: 1px solid var(--rule); }
+.slot-key.blocked {
+  background: linear-gradient(to top right, transparent calc(50% - .4px), var(--rule) 50%, transparent calc(50% + .4px)),
+              linear-gradient(to bottom right, transparent calc(50% - .4px), var(--rule) 50%, transparent calc(50% + .4px));
+}
+.slot-key.booked::after { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: var(--ink); }
+.booking-history-table { width: 100%; border-collapse: collapse; text-align: left; }
+.booking-history-table :is(th,td) { border-bottom: 1px solid #ddd; padding: 7px 7px 7px 0; font-weight: 400; }
+.booking-history-mobile { display: none; }
+.booking-history-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.booking-history-track > article { flex: 0 0 100%; scroll-snap-align: start; min-width: 0; }
+.booking-history-track dl { margin: 0; }
+.booking-history-track dl > div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); border-bottom: 1px solid #ddd; padding: 5px 0; }
+.booking-history-track dd { margin: 0; overflow-wrap: anywhere; }
+.booking-history-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 7px; }
+.booking-history-nav button { border: 0; min-width: 30px; }
+#booking-settings-message { margin-top: 8px; }
+#booking-settings-message:empty { display: none; }
+
+.booking-admin.mobile { background: #eee; }
+.booking-admin.mobile .booking-admin-content { max-width: 390px; margin-inline: auto; min-height: 100%; background: #fff; }
+.booking-admin:is(.mobile, .narrow) .booking-admin-content { padding-inline: 14px; }
+.booking-admin:is(.mobile, .narrow) .booking-admin-content > h1 { margin-bottom: 25px; }
+.booking-admin:is(.mobile, .narrow) .booking-admin-day { display: block; border: 0; }
+.booking-admin:is(.mobile, .narrow) .booking-admin-section { padding-block: 22px; border-top: 1px solid #ddd; }
+.booking-admin:is(.mobile, .narrow) .booking-field-form { flex-direction: column; align-items: stretch; gap: 8px; }
+.booking-admin:is(.mobile, .narrow) .booking-field-form label { justify-content: space-between; max-width: 240px; }
+.booking-admin:is(.mobile, .narrow) .schedule-add { order: 5; }
+.booking-admin:is(.mobile, .narrow) .booking-history-mobile { display: block; }
+.booking-admin:is(.mobile, .narrow) .booking-history-table { display: none; }
+.booking-admin:is(.mobile, .narrow) .booking-timeline { padding-inline-end: 18px; }
+.booking-admin:is(.mobile, .narrow) .booking-timeline .hour-desktop { display: none; }
+.booking-admin:is(.mobile, .narrow) .booking-timeline .hour-mobile { display: inline; }
+.booking-admin:is(.mobile, .narrow) .booking-timeline .slots button { min-height: 32px; }
+.booking-admin:is(.mobile, .narrow) .booking-timeline[data-half-end] { padding-inline-end: 36px; }

@@ -1,0 +1,71 @@
+.booking-timeline { padding-inline-end: 36px; }
+.booking-timeline .hours {
+  position: relative;
+  height: 1.4em;
+  margin-bottom: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.booking-timeline .hour-tick { position: absolute; left: var(--at); white-space: nowrap; }
+.booking-timeline .hour-mobile { display: none; }
+.booking-timeline .slots {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--slot-count), minmax(0, 1fr));
+  border-block: 1px solid var(--rule, #cecece);
+}
+.booking-timeline .slots::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 100%;
+  border-inline-start: 1px solid var(--rule, #cecece);
+}
+.booking-timeline .slots button {
+  position: relative;
+  min-width: 0;
+  min-height: 37px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: white;
+}
+.booking-timeline .slots button::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  border-inline-start: 1px solid var(--rule, #cecece);
+  pointer-events: none;
+}
+.booking-timeline .slots button.slot-hour::before { border-inline-start-width: 2px; }
+.booking-timeline .slots button[aria-pressed="true"]:not(.unavailable) { background: var(--selected, #e6e6e6); }
+.booking-timeline .slots button.unavailable::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to top right, transparent calc(50% - .45px), var(--rule, #cecece) 50%, transparent calc(50% + .45px)),
+    linear-gradient(to bottom right, transparent calc(50% - .45px), var(--rule, #cecece) 50%, transparent calc(50% + .45px));
+}
+.booking-timeline .slots button.booked span {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--ink, #171717);
+  transform: translate(-50%, -50%);
+}
+.booking-timeline .slots button:disabled { opacity: 1; }
+@media (max-width: 600px) {
+  .booking-timeline { padding-inline-end: 18px; }
+  .booking-timeline .hour-desktop { display: none; }
+  .booking-timeline .hour-mobile { display: inline; }
+  .booking-timeline .slots button { min-height: 44px; }
+}
+
+.booking-timeline[data-half-end] { padding-inline-end: 36px; }
+.booking-timeline[data-dense] .hour-tick:nth-child(even):not(:last-child) { display: none; }

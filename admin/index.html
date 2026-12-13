@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AEDL Editor</title>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="stylesheet" href="/admin/admin.css?v=8">
+  <link rel="stylesheet" href="/booking-timeline.css">
+  <link rel="stylesheet" href="/admin/booking-settings.css?v=3">
+  <script type="module">
+    import('/admin/editor.js?v=24').catch(() => {
+      const status = document.getElementById('status');
+      status.hidden = false;
+      status.textContent = 'The editor script could not be loaded. Check the deployed admin files.';
+    });
+  </script>
+</head>
+<body>
+  <header id="toolbar" hidden>
+    <div class="toolbar-editing">
+      <span>AEDL Editor</span>
+      <button id="pages-button" type="button" aria-expanded="false" aria-controls="pages">Pages ▾</button>
+      <button id="add-text" type="button" disabled>Add Text</button>
+      <button type="button" data-text-panel="text-details" aria-controls="text-details" aria-expanded="false" disabled>Format</button>
+      <button type="button" data-text-panel="text-styles" aria-controls="text-styles" aria-expanded="false" disabled>Text Style ▾</button>
+      <button id="align-button" type="button" aria-expanded="false" aria-controls="alignments" disabled>Text Align ▾</button>
+      <button type="button" data-text-panel="text-links" aria-controls="text-links" aria-expanded="false" disabled>Link</button>
+    </div>
+    <div class="toolbar-assets">
+      <button id="desktop" type="button" aria-pressed="true">Desktop</button>
+      <button id="mobile" type="button" aria-pressed="false">Mobile</button>
+      <button id="library-button" type="button" aria-label="Image Library" title="Image Library" aria-expanded="false" aria-controls="library">
+        <span class="toolbar-image-icon" aria-hidden="true"></span>
+      </button>
+      <button id="booking-settings-button" type="button" aria-controls="booking-settings" aria-pressed="false">Booking Settings</button>
+      <button id="save" type="button" disabled>Save</button>
+      <button id="logout" type="button">Log out</button>
+    </div>
+  </header>
+  <div class="workspace">
+    <form id="admin-login" hidden>
+      <h1>AEDL Editor</h1>
+      <label id="login-name-label">Email<input name="username" type="email" autocomplete="username" required></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+      <button type="submit">Sign in</button>
+      <p role="alert"></p>
+    </form>
+    <aside id="pages" aria-label="Pages" hidden>
+      <button id="add" type="button"><span aria-hidden="true">+</span> Add Page</button>
+      <div id="page-items"></div>
+    </aside>
+    <aside id="alignments" aria-label="Text alignment" hidden></aside>
+    <aside id="text-styles" class="text-panel" aria-label="Text style" hidden></aside>
+    <aside id="text-details" class="text-panel" aria-label="Text formatting" hidden>
+      <div id="format-marks"></div>
+      <label>Color <input id="text-color" type="color" value="#171717"></label>
+      <label>Font scale <span><input id="text-scale" type="number" min="25" max="300" step="1"> %</span></label>
+      <label>Line height <input id="text-leading" type="number" min="0.7" max="4" step="any"></label>
+    </aside>
+    <aside id="text-links" class="text-panel" aria-label="Links" hidden>
+      <div class="link-row">
+        <select id="page-link-target" aria-label="Link to a page"></select>
+        <button type="button" id="apply-page-link">Link</button>
+      </div>
+      <form class="link-row" id="external-link-form">
+        <input id="external-url" type="text" inputmode="url" placeholder="https://…" aria-label="External URL">
+        <button type="submit" aria-label="Apply external link">↗</button>
+      </form>
+      <button type="button" id="remove-text-link">Remove link</button>
+      <p id="link-feedback" role="status"></p>
+    </aside>
+    <aside id="library" aria-label="Image Library" hidden>
+      <div class="panel-heading">
+        <span>Image Library</span>
+        <button id="close-library" type="button" aria-label="Close Image Library">×</button>
+      </div>
+      <div class="library-upload">
+        <button id="add-image" type="button" disabled>Add Image</button>
+        <button id="upload" type="button">Upload Images</button>
+        <input type="file" id="files" accept="image/*" multiple hidden>
+      </div>
+      <div id="thumbnails"></div>
+    </aside>
+    <div id="canvas" hidden></div>
+    <section id="booking-settings" class="booking-admin" lang="ko" aria-label="예약 관리" hidden>
+      <div class="booking-admin-content">
+        <h1>예약 관리</h1>
+        <section class="booking-admin-section recurring-settings">
+          <h2>반복 일정</h2>
+          <form id="recurring-form" class="booking-field-form">
+            <label>반복<select name="repeat"><option value="weekly">매주</option><option value="monthly">매달</option></select></label>
+            <label id="recurring-week" hidden>주차<select name="week">
+              <option value="1">첫째</option><option value="2">둘째</option><option value="3">셋째</option><option value="4">넷째</option><option value="5">다섯째</option>
+            </select></label>
+            <label>요일<select name="weekday"></select></label>
+            <label>시작 시간<select name="start"></select></label>
+            <label>종료 시간<select name="end"></select></label>
+            <div id="recurring-rules" class="recurring-rules"></div>
+            <button class="schedule-add" type="submit">일정추가</button>
+          </form>
+        </section>
+        <div class="booking-admin-day">
+          <section class="booking-admin-section">
+            <h2>날짜별 일정</h2>
+            <div class="admin-month">
+              <button type="button" data-month="-1" aria-label="이전 달">‹</button>
+              <p id="admin-month-label"></p>
+              <button type="button" data-month="1" aria-label="다음 달">›</button>
+            </div>
+            <div id="admin-days" class="admin-days"></div>
+          </section>
+          <section class="booking-admin-section">
+            <h2>시간설정</h2>
+            <p id="admin-date-label"></p>
+            <form id="override-form" class="booking-field-form">
+              <label>시작 시간<select name="start"></select></label>
+              <label>종료 시간<select name="end"></select></label>
+              <div id="admin-timeline"></div>
+              <ul class="slot-legend" aria-label="시간대 상태">
+                <li><span class="slot-key" aria-hidden="true"></span>열림</li>
+                <li><span class="slot-key blocked" aria-hidden="true"></span>차단</li>
+                <li><span class="slot-key blocked booked" aria-hidden="true"></span>예약됨</li>
+              </ul>
+              <button class="schedule-add" type="submit">일정추가</button>
+            </form>
+            <button type="button" id="reset-override" hidden>반복 일정으로 되돌리기</button>
+          </section>
+        </div>
+        <section class="booking-admin-section">
+          <h2>예약 현황 <small id="admin-reservation-count">0명</small></h2>
+          <div id="admin-reservations"></div>
+        </section>
+        <p id="booking-settings-message" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+    <p id="status" role="status">Loading AEDL…</p>
+  </div>
+</body>
+</html>

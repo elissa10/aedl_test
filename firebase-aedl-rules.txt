@@ -1,0 +1,15 @@
+Firebase Console에서 기존 Firestore 규칙을 지우지 말고 아래 match 블록을 추가하세요.
+ADMIN_UID를 Authentication > Users에 표시된 관리자 사용자의 UID로 바꾸세요.
+관리자가 여러 명이면 UID 조건을 추가하세요. 기존에 모든 경로를 허용하는 규칙이 있으면 이 제한은 적용되지 않습니다.
+
+Firestore: match /databases/{database}/documents 안에 추가
+
+match /aedl/{document} {
+  allow read: if document in ['published', 'bookingSchedule'];
+  allow create, update: if document in ['published', 'bookingSchedule']
+    && request.auth != null && request.auth.uid == 'ADMIN_UID';
+}
+
+이미지는 Firebase Storage가 아닌 Vercel Blob에 저장되므로 Storage 규칙은 필요하지 않습니다.
+Vercel 환경 변수 FIREBASE_PROJECT_ID에 Firebase 프로젝트 ID를, AEDL_ADMIN_UID에 위와 동일한 UID를 설정하세요.
+공개 Blob 스토어를 프로젝트에 연결하고 BLOB_STORE_ID(OIDC 방식) 또는 BLOB_READ_WRITE_TOKEN이 설정되었는지 확인하세요.

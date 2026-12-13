@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>오늘의 할 일</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      background: #f4f5f7;
+      color: #222;
+    }
+    .wrap {
+      max-width: 480px;
+      margin: 40px auto;
+      padding: 24px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+    h1 { margin: 0 0 4px; font-size: 24px; }
+    .sub { margin: 0 0 20px; color: #777; font-size: 14px; }
+    form { display: flex; gap: 8px; margin-bottom: 16px; }
+    input[type="text"] {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 15px;
+    }
+    button {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      background: #222;
+      color: #fff;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    ul { list-style: none; margin: 0; padding: 0; }
+    li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 4px;
+      border-bottom: 1px solid #eee;
+    }
+    li .text { flex: 1; font-size: 15px; }
+    li.done .text { color: #aaa; text-decoration: line-through; }
+    li button { padding: 6px 10px; font-size: 13px; background: #eee; color: #333; }
+    .empty { padding: 20px 0; text-align: center; color: #aaa; }
+    .count { margin-top: 12px; color: #777; font-size: 13px; text-align: right; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>오늘의 할 일</h1>
+    <p class="sub">지금은 새로고침하면 목록이 사라져요.</p>
+
+    <form id="todo-form">
+      <input type="text" id="todo-input" placeholder="할 일을 입력하세요" maxlength="50" required>
+      <button type="submit">추가</button>
+    </form>
+
+    <ul id="todo-list"></ul>
+    <p class="count" id="todo-count"></p>
+  </div>
+
+  <script type="module">
+    // 화면에 표시하는 목록은 브라우저 메모리에서 관리해요.
+    // 하나의 할 일 = { id, text, done }
+    let todos = [];
+
+    const form = document.getElementById('todo-form');
+    const submitButton = form.querySelector('button[type="submit"]');
+    const input = document.getElementById('todo-input');
+    const list = document.getElementById('todo-list');
+    const count = document.getElementById('todo-count');
+
+    // 화면 그리기
+    function render() {
+      list.innerHTML = '';
+
+      if (todos.length === 0) {
+        list.innerHTML = '<li class="empty">할 일이 없어요</li>';
+      }
+
+      todos.forEach(todo => {
+        const li = document.createElement('li');
+        if (todo.done) li.classList.add('done');
+
+        const check = document.createElement('input');
+        check.type = 'checkbox';
+        check.checked = todo.done;
+        check.addEventListener('change', () => toggleTodo(todo.id));
+
+        const text = document.createElement('span');
+        text.className = 'text';
+        text.textContent = todo.text;
+
+        const editBtn = document.createElement('button');
+        editBtn.textContent = '수정';
+        editBtn.addEventListener('click', () => editTodo(todo.id));
+
+        const delBtn = document.createElement('button');
+        delBtn.textContent = '삭제';
+        delBtn.addEventListener('click', () => deleteTodo(todo.id));
+
+        li.append(check, text, editBtn, delBtn);
+        list.appendChild(li);
+      });
+
+      const doneCount = todos.filter(t => t.done).length;
+      count.textContent = `전체 ${todos.length}개 · 완료 ${doneCount}개`;
+    }
+
+    // Create: 추가
+    async function addTodo(text) {
+      const { createTodo } = await import('./db.js');
+      const id = await createTodo(text);
+      todos.push({ id, text, done: false });
+      render();
+    }
+
+    // Update: 완료 체크
+    function toggleTodo(id) {
+      const todo = todos.find(t => t.id === id);
+      todo.done = !todo.done;
+      render();
+    }
+
+    // Update: 내용 수정
+    function editTodo(id) {
+      const todo = todos.find(t => t.id === id);
+      const newText = prompt('할 일을 수정하세요', todo.text);
+      if (newText && newText.trim()) {
+        todo.text = newText.trim();
+        render();
+      }
+    }
+
+    // Delete: 삭제
+    function deleteTodo(id) {
+      todos = todos.filter(t => t.id !== id);
+      render();
+    }
+
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text || submitButton.disabled) return;
+
+      submitButton.disabled = true;
+      input.readOnly = true;
+      try {
+        await addTodo(text);
+        input.value = '';
+      } catch (error) {
+        console.error('Firestore 할 일 등록 오류', error);
+        switch (error?.code) {
+          case 'auth/configuration-not-found':
+          case 'auth/operation-not-allowed':
+            alert('Firebase Console의 Authentication에서 익명 로그인을 활성화해 주세요.');
+            break;
+          case 'permission-denied':
+            alert('저장 권한이 없어요. Firestore의 todos 생성 규칙이 게시되었는지 확인해 주세요.');
+            break;
+          default:
+            alert('할 일을 저장하지 못했어요. 다시 시도해 주세요.');
+        }
+      } finally {
+        submitButton.disabled = false;
+        input.readOnly = false;
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
